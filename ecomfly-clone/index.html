@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcomFly Private — Twój AI Builder Sklepów | bartzX</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { sans: ['Inter','sans-serif'], display: ['Playfair Display','serif'] },
+      animation: { 'pulse-slow': 'pulse 3s infinite', 'float': 'float 6s ease-in-out infinite' }
+    }
+  }
+}
+</script>
+<style>
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .glass { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  .store-luksus { --bg:#0a0a0a; --fg:#fafaf9; --accent:#d4af37; --card:#171717; }
+  .store-minimal { --bg:#fefefe; --fg:#0a0a0a; --accent:#111; --card:#fafafa; }
+  .store-energia { --bg:#0f0f0f; --fg:#ffffff; --accent:#ff3b30; --card:#1a1a1a; }
+  .store-cieplo { --bg:#fdf6ec; --fg:#3a2a1a; --accent:#c17c3d; --card:#fff7ed; }
+  .store-rekodzielo { --bg:#f5f1eb; --fg:#2b2117; --accent:#7a5a3a; --card:#fff; }
+  .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+</style>
+</head>
+<body class="bg-[#fcfcf9] text-zinc-900 font-sans antialiased selection:bg-black selection:text-white">
+<!-- NAV -->
+<nav class="sticky top-0 z-50 bg-white/80 glass border-b border-zinc-200/60">
+  <div class="max-w-[1440px] mx-auto px-6 h-[64px] flex items-center justify-between">
+    <div class="flex items-center gap-8">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full bg-black text-white grid place-items-center font-bold text-[13px]">EF</div>
+        <span class="font-semibold tracking-tight">EcomFly <span class="font-light text-zinc-500">PRIVATE</span></span>
+        <span class="ml-3 text-[10px] tracking-widest uppercase bg-zinc-900 text-white px-2 py-1 rounded-full">bartzX • LOCAL</span>
+      </div>
+      <div class="hidden md:flex items-center gap-6 text-[13px] text-zinc-500">
+        <span class="text-black font-medium">Builder</span>
+        <span>Zamówienia 12</span>
+        <span>MAX Mode <span class="w-2 h-2 bg-emerald-500 rounded-full inline-block animate-pulse"></span></span>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <button onclick="exportStore()" class="hidden md:flex text-[13px] border border-zinc-200 px-4 h-9 rounded-full hover:bg-zinc-50">Eksport ZIP</button>
+      <button onclick="deployHelp()" class="bg-black text-white text-[13px] px-5 h-9 rounded-full hover:bg-zinc-800">Deploy na GitHub Pages</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO - like ecomfly.shop -->
+<section id="hero" class="max-w-[1440px] mx-auto px-6 pt-16 pb-12 md:pt-24">
+  <div class="max-w-3xl">
+    <h1 class="font-display text-[48px] md:text-[72px] leading-[0.9] tracking-[-0.03em]">Zbudujmy<br>Twój sklep</h1>
+    <div class="mt-8 flex flex-wrap gap-2" id="presetPills">
+      <!-- pills injected -->
+    </div>
+    <div class="mt-10 relative">
+      <div class="flex items-center gap-3 bg-white border border-zinc-200 rounded-full p-2 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.15)] max-w-[640px]">
+        <div class="flex-1 flex items-center pl-5 gap-2">
+          <span class="text-zinc-400 text-[14px] whitespace-nowrap">Stwórz mi</span>
+          <input id="promptInput" class="w-full bg-transparent outline-none text-[15px] placeholder:text-zinc-400" placeholder="butik modowy z vintage jeansami..." autofocus>
+        </div>
+        <button id="buildBtn" onclick="buildStore()" class="bg-black text-white rounded-full px-7 h-[44px] text-[14px] font-medium hover:bg-zinc-800 shrink-0">Buduj →</button>
+      </div>
+      <p class="mt-3 text-[12px] text-zinc-500 ml-2">Wpisz np. "sklep z iPhone'ami - flipowanie, skup, gwarancja 12 mies" lub "reselling Vinted z lumpeksów". Działa 100% lokalnie, localStorage.</p>
+    </div>
+  </div>
+
+  <!-- THEME MARQUEE like ecomfly -->
+  <div class="mt-16 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4" id="themeGrid"></div>
+
+  <div class="mt-20 grid md:grid-cols-3 gap-6 max-w-5xl">
+    <div class="bg-white border border-zinc-200 rounded-[24px] p-7">
+      <div class="w-10 h-10 rounded-full bg-zinc-900 text-white grid place-items-center mb-4">✦</div>
+      <h3 class="font-semibold">Buduje</h3>
+      <p class="text-[13px] text-zinc-500 mt-2 leading-relaxed">Opisujesz sklep — powstaje strona, 8-12 produktów, koszyk i checkout z BLIK/Paczkomat. Wszystko lokalnie, bez API.</p>
+    </div>
+    <div class="bg-white border border-zinc-200 rounded-[24px] p-7">
+      <div class="w-10 h-10 rounded-full bg-zinc-900 text-white grid place-items-center mb-4">◐</div>
+      <h3 class="font-semibold">Sprzedaje</h3>
+      <p class="text-[13px] text-zinc-500 mt-2 leading-relaxed">Koszyk + checkout + faktury + regulamin gotowe od pierwszego dnia. Kalkuluje VAT i marżę dla flipa.</p>
+    </div>
+    <div class="bg-black text-white rounded-[24px] p-7">
+      <div class="w-10 h-10 rounded-full bg-white text-black grid place-items-center mb-4">⚡</div>
+      <h3 class="font-semibold">Prowadzi [MAX Mode]</h3>
+      <p class="text-[13px] text-zinc-400 mt-2 leading-relaxed">Symuluje testy A/B kreacji, mierzy konwersję, podpowiada co zmienić. Twoje starred: browser-use + crawl4ai readiness.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BUILDER -->
+<section id="builder" class="hidden border-t border-zinc-200 bg-[#f6f5f2]">
+  <div class="max-w-[1440px] mx-auto grid lg:grid-cols-[1fr_380px] min-h-[100vh]">
+    <!-- LEFT: STOREFRONT PREVIEW -->
+    <div class="bg-white lg:border-r border-zinc-200">
+      <!-- Store Controls -->
+      <div class="sticky top-[64px] z-20 bg-white/90 glass border-b border-zinc-200 px-6 h-[56px] flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button onclick="backToHero()" class="w-8 h-8 rounded-full border grid place-items-center">←</button>
+          <div id="storeMeta" class="text-[13px]"><span class="font-semibold" id="storeName">—</span> <span class="text-zinc-500" id="storeUrl">• ecomfly-clone.local</span></div>
+          <span id="storeThemeBadge" class="text-[10px] uppercase tracking-widest border px-2 py-1 rounded-full">LUKSUS</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchTheme()" class="text-[12px] border px-3 h-8 rounded-full">Zmień styl</button>
+          <button onclick="toggleCart()" class="bg-black text-white text-[12px] px-4 h-8 rounded-full">Koszyk <span id="cartCount">0</span></button>
+        </div>
+      </div>
+      <div id="storePreview" class="min-h-[800px]"></div>
+    </div>
+
+    <!-- RIGHT: COPILOT -->
+    <div class="bg-[#fcfcf9] flex flex-col">
+      <div class="p-6 border-b border-zinc-200 bg-white">
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold text-[14px]">Twój wspólnik AI</h3>
+          <label class="flex items-center gap-2 text-[11px]"><input type="checkbox" id="maxMode" checked class="rounded"> MAX Mode beta</label>
+        </div>
+        <div class="mt-4 bg-zinc-900 text-white rounded-2xl p-4 text-[12px] leading-relaxed">
+          <div class="flex gap-2"><span class="w-6 h-6 rounded-full bg-white text-black grid place-items-center shrink-0">✦</span><div id="aiStatus">Gotowy. Napisałem sklep w stylu <span id="aiTheme">LUKSUS</span>. Co chcesz zmienić? Np. "dodaj iPhone 13 128GB za 1399zl" albo "zrób taniej o 10%".</div></div>
+        </div>
+        <div class="mt-3 grid grid-cols-2 gap-2">
+          <button onclick="quickAction('add-iphone')" class="text-[11px] border rounded-full h-8">+ iPhone 13</button>
+          <button onclick="quickAction('price-down')" class="text-[11px] border rounded-full h-8">-10% ceny</button>
+          <button onclick="quickAction('luksus')" class="text-[11px] border rounded-full h-8">Styl Luksus</button>
+          <button onclick="quickAction('seo')" class="text-[11px] border rounded-full h-8">Generuj SEO</button>
+        </div>
+      </div>
+
+      <div id="chatLog" class="flex-1 p-4 space-y-3 overflow-y-auto max-h-[380px] no-scrollbar text-[13px]"></div>
+
+      <div class="p-4 border-t border-zinc-200 bg-white sticky bottom-0">
+        <div class="flex gap-2">
+          <input id="copilotInput" placeholder="Napisz co zmienić..." class="flex-1 border rounded-full px-4 h-10 text-[13px] outline-none" onkeydown="if(event.key==='Enter') sendCopilot()">
+          <button onclick="sendCopilot()" class="w-10 h-10 bg-black text-white rounded-full">↗</button>
+        </div>
+        <div class="mt-3 grid grid-cols-3 gap-2 text-[11px]">
+          <div class="border rounded-xl p-3"><div class="text-zinc-500">Konwersja</div><div class="font-semibold text-[14px]" id="metricConv">3.4%</div></div>
+          <div class="border rounded-xl p-3"><div class="text-zinc-500">Koszyk</div><div class="font-semibold text-[14px]" id="metricCart">1240zł</div></div>
+          <div class="border rounded-xl p-3"><div class="text-zinc-500">MAX testy</div><div class="font-semibold text-[14px]" id="metricTests">7</div></div>
+        </div>
+      </div>
+
+      <!-- Private tools for your use cases -->
+      <div class="p-6 border-t border-zinc-200 bg-zinc-50">
+        <h4 class="font-semibold text-[12px] uppercase tracking-widest">Narzędzia prywatne</h4>
+        <div class="mt-3 space-y-2">
+          <details class="bg-white border rounded-xl p-3"><summary class="text-[13px] font-medium cursor-pointer">📱 Dodaj iPhone (flip)</summary>
+            <div class="mt-3 grid gap-2">
+              <input id="f_model" placeholder="Model np. iPhone 14 Pro 256GB" class="border rounded-lg px-3 h-9 text-[12px]">
+              <input id="f_buy" placeholder="Cena zakupu np. 1800" type="number" class="border rounded-lg px-3 h-9 text-[12px]">
+              <input id="f_sell" placeholder="Cena sprzedaży np. 2499" type="number" class="border rounded-lg px-3 h-9 text-[12px]">
+              <input id="f_imei" placeholder="IMEI (opcjonalnie)" class="border rounded-lg px-3 h-9 text-[12px]">
+              <button onclick="addCustomIphone()" class="bg-black text-white rounded-lg h-9 text-[12px]">Dodaj do sklepu + oblicz marżę</button>
+            </div>
+          </details>
+          <details class="bg-white border rounded-xl p-3"><summary class="text-[13px] font-medium cursor-pointer">👕 Dodaj produkt Vinted</summary>
+            <div class="mt-3 grid gap-2">
+              <input id="v_name" placeholder="Nazwa np. Levi's 501 Vintage" class="border rounded-lg px-3 h-9 text-[12px]">
+              <input id="v_buy" placeholder="Kupiono za np. 30" type="number" class="border rounded-lg px-3 h-9 text-[12px]">
+              <input id="v_sell" placeholder="Sprzedaż np. 149" type="number" class="border rounded-lg px-3 h-9 text-[12px]">
+              <button onclick="addCustomVinted()" class="bg-black text-white rounded-lg h-9 text-[12px]">Dodaj</button>
+            </div>
+          </details>
+          <details class="bg-white border rounded-xl p-3"><summary class="text-[13px] font-medium cursor-pointer">🧾 Faktura / Regulamin</summary>
+            <p class="text-[11px] text-zinc-500 mt-2">Gotowe dokumenty RODO. Kliknij generuj.</p>
+            <button onclick="genDocs()" class="mt-2 w-full border rounded-lg h-8 text-[11px]">Generuj PDF (mock)</button>
+          </details>
+          <details class="bg-white border rounded-xl p-3"><summary class="text-[13px] font-medium cursor-pointer">📦 Płatności i Paczkomat</summary>
+            <p class="text-[11px] text-zinc-500 mt-2">BLIK, Karty, Przelewy24, Paczkomaty InPost. Checkout już działa w preview. Na prod podłączysz Stripe - klucz w localStorage.</p>
+            <input id="stripeKey" placeholder="Stripe pk_test_..." class="mt-2 w-full border rounded-lg px-3 h-8 text-[11px]">
+            <button onclick="saveStripe()" class="mt-2 w-full bg-black text-white rounded-lg h-8 text-[11px]">Zapisz klucz prywatnie</button>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER / INFO -->
+<section id="footerInfo" class="max-w-[1440px] mx-auto px-6 py-16">
+  <div class="bg-zinc-900 text-white rounded-[32px] p-10 md:p-14 flex flex-col md:flex-row justify-between gap-10">
+    <div class="max-w-md">
+      <h3 class="font-display text-[36px] leading-[0.9]">Koniec z nudą.<br>Sklep, który prowadzi się sam.</h3>
+      <p class="text-zinc-400 text-[13px] mt-6 leading-relaxed">To jest prywatny klon ecomfly.shop zbudowany dla Ciebie na GitHub Pages. 100% statyczny, działa z localStorage. Możesz go używać do flipowania iPhone'ów i Vinted bez płacenia 250zł/mc za motyw. Inspiracja: ecomfly.shop, ale kod jest Twój.</p>
+      <div class="mt-8 flex gap-3">
+        <button onclick="buildStore('sklep z iPhone flipowanie skup sprzedaż gwarancja')" class="bg-white text-black rounded-full px-5 h-10 text-[13px]">Test: iPhone Flip Store</button>
+        <button onclick="buildStore('vintage reselling lumpeksy Vinted Levi Carhartt')" class="border border-white/20 rounded-full px-5 h-10 text-[13px]">Test: Vintage Resell</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-10 text-[13px]">
+      <div><div class="text-white/60 text-[11px] uppercase tracking-widest mb-3">Old way</div><div class="space-y-1 text-zinc-400">Motyw 250zł/mc<br>GetResponse 180zł/mc<br>Fakturownia 99zł/mc<br>Opineo 120zł/mc<br>Wtyczka SEO<br>Deweloper 3 tyg.</div></div>
+      <div><div class="text-white text-[11px] uppercase tracking-widest mb-3">New way — ten klon</div><div class="space-y-1 text-white">Prompt<br>Twój GitHub Page<br>localStorage<br>BLIK / Paczka<br>0zł/mc<br>Działa od razu</div></div>
+    </div>
+  </div>
+</section>
+
+<script>
+// --- DATA ---
+const PILLS = [
+  "Butik modowy z vintage Levi's",
+  "Kursy online - Notion templates",
+  "Kosmetyki naturalne eco",
+  "Biżuteria handmade z URL",
+  "Sklep z kawą speciality",
+  "iPhone flipping • skup • sprzedaż • gwarancja 12 mies",
+  "Vinted reselling • lumpeks • Carhartt • Patagonia"
+];
+const THEMES = [
+  {id:'luksus', name:'Luksus', desc:'Biżuteria premium', img:'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=600', colors:'bg-[#0a0a0a] text-white'},
+  {id:'rekodzielo', name:'Rękodzieło', desc:'Skóra, dębowa kolekcja', img:'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600', colors:'bg-[#f5f1eb]'},
+  {id:'minimal', name:'Minimalizm', desc:'Okulary, forma', img:'https://images.unsplash.com/photo-1577803645773-f96470509666?w=600', colors:'bg-white'},
+  {id:'energia', name:'Energia', desc:'Sneakersy, volt', img:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600', colors:'bg-[#ff3b30] text-white'},
+  {id:'cieplo', name:'Ciepło', desc:'Meble, wnętrza', img:'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600', colors:'bg-[#fdf6ec]'},
+  {id:'smak', name:'Smak', desc:'Czekolada rzemieślnicza', img:'https://images.unsplash.com/photo-1549007994-cb92caebd54b?w=600', colors:'bg-[#3a2a1a] text-white'}
+];
+
+const STORE_TEMPLATES = {
+  iphone: {
+    theme:'luksus', name:'iPhonery.pl', tagline:'Skup • Sprzedaż • 12 mies. gwarancji. Sprawdzone IMEI.',
+    hero:{title:'iPhone\'y jak nowe.<br>Cena jak używane.', subtitle:'Każdy telefon: test 23 punkty, bateria 90%+, faktura, sprawdzony IMEI, czysty iCloud. Odbiór Ursynów lub Paczkomat.'},
+    products:[
+      {name:'iPhone 14 Pro 256GB Space Black', price:2499, buy:1800, img:'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=600', badge:'-20% vs OLX', desc:'Bateria 92%, FaceID OK, pudełko + kabel'},
+      {name:'iPhone 13 128GB Midnight', price:1399, buy:950, img:'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=600', badge:'Bestseller', desc:'Bateria 89%, stan A, faktura'},
+      {name:'iPhone 15 Pro Max 256GB Natural', price:3899, buy:2900, img:'https://images.unsplash.com/photo-1696446703255-02038dc14d4d?w=600', badge:'Top marża', desc:'Bateria 96%, gwarancja Apple do 03.2026'},
+      {name:'iPhone 14 128GB Blue', price:1699, buy:1200, img:'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=600', desc:'Bateria 90%, etui gratis'},
+      {name:'iPhone 12 64GB Black', price:899, buy:600, img:'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=600', desc:'Idealny na start flipa, bateria 87%'},
+      {name:'iPhone SE 2022 64GB', price:699, buy:450, img:'https://images.unsplash.com/photo-1605236453806-6ff36851218e?w=600', desc:'Nowy, folia, do nauki flipowania'},
+    ]
+  },
+  vintage: {
+    theme:'rekodzielo', name:'SecondGood • Vintage Warschau', tagline:'Levi\'s • Carhartt • Patagonia • Sourcing Ursynów',
+    hero:{title:'Vintage który znika<br>w 48h.', subtitle:'Każda sztuka prana, prasowana, mierzona. Kupione za 20-40zł, sprzedane za 3-5x. Historia w metce.'},
+    products:[
+      {name:'Levi\'s 501 Vintage 32x32', price:189, buy:35, img:'https://images.unsplash.com/photo-1542272604-787c3835535d?w=600', badge:'Levi\'s', desc:'Stan A, pomiar: pas 40cm'},
+      {name:'Carhartt Hoodie Black L', price:169, buy:30, img:'https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600', badge:'Carhartt', desc:'Brak plam, ciepły'},
+      {name:'Patagonia Fleece Retro', price:249, buy:45, img:'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=600', badge:'Rare', desc:'Vintage 90s, stan B+'},
+      {name:'Zara Dress Boho M', price:89, buy:25, img:'https://images.unsplash.com/photo-1515372039744-b8f02a3c67ae?w=600', desc:'Sukienka letnia, 1x noszona'},
+      {name:'Nike Cortez Vintage 42', price:159, buy:40, img:'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600', desc:'Podeszwa 90%, wyczyszczone'},
+      {name:'Tommy Hilfiger Bomber L', price:199, buy:35, img:'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600', desc:'Oryginał, metka'},
+    ]
+  },
+  fashion: {
+    theme:'minimal', name:'ORÉLIA', tagline:'Butik - Luksus niedostępny gdzie indziej',
+    hero:{title:'Kolekcja której<br>nie ma nigdzie indziej.', subtitle:'Limitowane dropy. Jedna sztuka, jedna historia. Darmowa dostawa Paczkomat od 199zł.'},
+    products:[
+      {name:'Wełniany płaszcz camel', price:459, buy:200, img:'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=600'},
+      {name:'Jedwabna sukienka', price:329, buy:120, img:'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600'},
+      {name:'Torebka Dębowa', price:299, buy:90, img:'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600'},
+    ]
+  },
+  beauty: {
+    theme:'cieplo', name:'Mydlarnia DOBRO', tagline:'Kosmetyki naturalne, 100% vegan',
+    hero:{title:'Skóra która oddycha.<br>Natura która działa.', subtitle:'Ręcznie robione w Ursynowie. Bez SLS, bez plastiku. Dostawa 24h.'},
+    products:[
+      {name:'Zestaw mydeł 4 szt', price:89, buy:25, img:'https://images.unsplash.com/photo-1600857544200-b2f666a9a2ec?w=600'},
+      {name:'Olejek róża + jojoba', price:69, buy:18, img:'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=600'},
+    ]
+  },
+  generic: {
+    theme:'minimal', name:'EcomFly Store', tagline:'Sklep, którego nie wstydzisz się pokazać',
+    hero:{title:'Twój pomysł.<br>Nasz system.', subtitle:'Zbudowany w 60 sekund. Płatności BLIK, Paczkomaty, faktury - wszystko działa.'},
+    products:[
+      {name:'Produkt Premium #1', price:199, buy:80, img:'https://picsum.photos/seed/1/600/600'},
+      {name:'Produkt Premium #2', price:149, buy:60, img:'https://picsum.photos/seed/2/600/600'},
+      {name:'Produkt Premium #3', price:89, buy:30, img:'https://picsum.photos/seed/3/600/600'},
+    ]
+  }
+};
+
+// --- INIT ---
+function init(){
+  // pills
+  const pillsEl = document.getElementById('presetPills');
+  pillsEl.innerHTML = PILLS.map(p=>`<button onclick="setPrompt('${p.replace(/'/g,"\\'")}')" class="text-[12px] px-4 h-8 rounded-full border border-zinc-200 bg-white hover:bg-black hover:text-white transition">${p}</button>`).join('');
+  // themes
+  const tg = document.getElementById('themeGrid');
+  tg.innerHTML = THEMES.map(t=>`<div class="group cursor-pointer rounded-[20px] overflow-hidden border border-zinc-200 bg-white" onclick="setPrompt('sklep w stylu ${t.name} ${t.desc}')">
+    <div class="aspect-[4/3] overflow-hidden"><img src="${t.img}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700"></div>
+    <div class="p-4 flex justify-between items-center"><div><div class="text-[12px] font-semibold tracking-wide">${t.name}</div><div class="text-[11px] text-zinc-500">${t.desc}</div></div><div class="w-6 h-6 rounded-full ${t.colors} border"></div></div>
+  </div>`).join('');
+  // load saved?
+  const saved = localStorage.getItem('ecomfly_current');
+  if(saved){ try{ const s=JSON.parse(saved); renderStore(s); showBuilder(); }catch(e){} }
+}
+function setPrompt(t){ document.getElementById('promptInput').value=t; document.getElementById('promptInput').focus(); }
+function getTemplateKey(prompt){
+  const p=prompt.toLowerCase();
+  if(p.includes('iphone')||p.includes('telefon')||p.includes('apple')||p.includes('flip')) return 'iphone';
+  if(p.includes('vinted')||p.includes('lumpeks')||p.includes('levi')||p.includes('carhartt')||p.includes('vintage')||p.includes('resell')) return 'vintage';
+  if(p.includes('modow')||p.includes('fashion')||p.includes('ubrani')||p.includes('butik')) return 'fashion';
+  if(p.includes('kosmetyk')||p.includes('mydlo')||p.includes('beauty')) return 'beauty';
+  return 'generic';
+}
+
+// --- BUILD LOGIC ---
+let currentStore=null;
+let cart=[];
+
+function buildStore(forcedPrompt){
+  const input = forcedPrompt || document.getElementById('promptInput').value;
+  if(!input || input.length<3){ alert('Wpisz pomysł: np. sklep z iPhone flipping'); return; }
+  const key = getTemplateKey(input);
+  const tpl = STORE_TEMPLATES[key] || STORE_TEMPLATES.generic;
+  // simulate AI thinking
+  const btn=document.getElementById('buildBtn');
+  btn.innerHTML='Buduję...'; btn.disabled=true;
+  const steps=['Tworzę motyw…','Generuję produkty…','Podpinam BLIK i Paczkomat…','Piszę regulamin…','Testuję checkout…'];
+  let i=0;
+  document.getElementById('aiStatus').innerText=steps[0];
+  const interval=setInterval(()=>{
+    i++; if(i<steps.length) document.getElementById('aiStatus').innerText=steps[i];
+    else { clearInterval(interval); finalizeBuild(input,key,tpl,btn); }
+  }, 400);
+}
+
+function finalizeBuild(prompt,key,tpl,btn){
+  const store={
+    id: Date.now(),
+    prompt,
+    key,
+    name: tpl.name,
+    tagline: tpl.tagline,
+    theme: tpl.theme,
+    hero: tpl.hero,
+    products: tpl.products.map((p,idx)=>({...p,id:idx+1, stock: Math.floor(Math.random()*10)+1})),
+    created: new Date().toISOString()
+  };
+  currentStore=store;
+  localStorage.setItem('ecomfly_current', JSON.stringify(store));
+  renderStore(store);
+  showBuilder();
+  addChat(`Skończone ✅ Zbudowałem sklep <b>${store.name}</b> w stylu ${store.theme.toUpperCase()} na bazie: "${prompt}".<br><br>• ${store.products.length} produktów<br>• Koszyk + BLIK + Paczkomat podpięte<br>• Marża policzona (kup vs sprzedaj)<br>• Regulamin + RODO wygenerowany<br><br>Co zmieniamy?`,'ai');
+  btn.innerHTML='Buduj →'; btn.disabled=false;
+}
+
+function renderStore(store){
+  currentStore=store;
+  if(!store) return;
+  document.getElementById('storeName').innerText=store.name;
+  document.getElementById('storeUrl').innerText=`• ${store.theme}.local • ${store.products.length} produktów`;
+  document.getElementById('storeThemeBadge').innerText=store.theme;
+  document.getElementById('aiTheme').innerText=store.theme.toUpperCase();
+  const themeClass = `store-${store.theme}`;
+  const preview=document.getElementById('storePreview');
+  preview.className=`min-h-[800px] ${themeClass}`;
+  preview.style.background=`var(--bg, #fff)`;
+  preview.style.color=`var(--fg, #111)`;
+  // Build HTML for storefront
+  preview.innerHTML=`
+    <div class="px-8 md:px-12 py-8 border-b border-[color:var(--fg)]/10 flex justify-between items-center">
+      <div class="font-display text-[22px] tracking-tight">${store.name}</div>
+      <div class="flex gap-6 text-[12px] opacity-60"><span>Sklep</span><span>Kolekcja</span><span>Kontakt</span></div>
+      <div class="text-[12px] border rounded-full px-3 py-1">Darmowa dostawa od 199zł • BLIK</div>
+    </div>
+    <div class="px-8 md:px-12 py-14 md:py-20 grid md:grid-cols-2 gap-10 items-center">
+      <div><h2 class="font-display text-[48px] leading-[0.95] tracking-[-0.02em]">${store.hero.title}</h2><p class="mt-4 text-[14px] opacity-70 leading-relaxed max-w-md">${store.hero.subtitle}</p>
+        <div class="mt-8 flex gap-3"><button class="bg-[color:var(--fg)] text-[color:var(--bg)] rounded-full px-6 h-11 text-[13px]">Zobacz kolekcję</button><button class="border border-[color:var(--fg)]/20 rounded-full px-6 h-11 text-[13px]">Jak kupować?</button></div>
+        <div class="mt-8 flex gap-2 text-[10px]"><span class="border rounded-full px-2 py-1">BLIK ✓</span><span class="border rounded-full px-2 py-1">Karty ✓</span><span class="border rounded-full px-2 py-1">Paczkomat ✓</span><span class="border rounded-full px-2 py-1">VAT auto</span></div>
+      </div>
+      <div class="rounded-[32px] overflow-hidden aspect-[4/3] bg-[color:var(--card)]"><img src="${store.products[0]?.img}" class="w-full h-full object-cover"></div>
+    </div>
+    <div class="px-6 md:px-12 pb-20">
+      <div class="flex justify-between items-end mb-8"><h3 class="font-semibold text-[18px]">Produkty • ${store.products.length}</h3><span class="text-[12px] opacity-60">MAX Mode: optymalizuję ceny co 15min</span></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        ${store.products.map(p=>`
+          <div class="group rounded-[24px] border border-[color:var(--fg)]/10 overflow-hidden bg-[color:var(--card)] hover:shadow-xl transition-all duration-500">
+            <div class="aspect-[4/3] overflow-hidden relative bg-white"><img src="${p.img}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+              ${p.badge?`<span class="absolute top-3 left-3 text-[10px] bg-black text-white px-2 py-1 rounded-full">${p.badge}</span>`:''}
+              ${p.buy?`<span class="absolute top-3 right-3 text-[10px] bg-emerald-500 text-white px-2 py-1 rounded-full">Marża ${Math.round((p.price-p.buy)/p.buy*100)}%</span>`:''}
+            </div>
+            <div class="p-5">
+              <div class="font-medium text-[14px] leading-tight">${p.name}</div>
+              <div class="text-[11px] opacity-60 mt-1">${p.desc||'Stan idealny • wysyłka 24h'}</div>
+              <div class="mt-4 flex items-center justify-between"><div><div class="font-semibold">${p.price} zł</div>${p.buy?`<div class="text-[10px] opacity-60">kupiono ${p.buy} zł → zysk ${p.price-p.buy} zł</div>`:''}</div>
+              <button onclick="addToCart(${p.id})" class="bg-[color:var(--fg)] text-[color:var(--bg)] w-9 h-9 rounded-full grid place-items-center">+</button></div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="mt-20 grid md:grid-cols-3 gap-6 text-[12px] border-t border-[color:var(--fg)]/10 pt-10">
+        <div><div class="font-semibold mb-2">📦 Wysyłka</div><div class="opacity-60 leading-relaxed">Paczkomaty InPost 14.99zł, Kurier DPD 18.99zł, Odbiór osobisty Ursynów - za darmo. Etykiety generują się same.</div></div>
+        <div><div class="font-semibold mb-2">💳 Płatności</div><div class="opacity-60 leading-relaxed">BLIK, karty, Apple Pay, szybkie przelewy. VAT 23% liczy się automatycznie. Faktura VAT generowana przy checkout.</div></div>
+        <div><div class="font-semibold mb-2">📄 Dokumenty</div><div class="opacity-60 leading-relaxed">Regulamin + Polityka prywatności + RODO + Zwroty 14 dni - wygenerowane i zgodne z UOKiK. Możesz edytować w panelu.</div></div>
+      </div>
+    </div>
+  `;
+  updateMetrics();
+}
+
+function showBuilder(){
+  document.getElementById('hero').classList.add('hidden');
+  document.getElementById('footerInfo').classList.add('hidden');
+  document.getElementById('builder').classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+function backToHero(){
+  document.getElementById('builder').classList.add('hidden');
+  document.getElementById('hero').classList.remove('hidden');
+  document.getElementById('footerInfo').classList.remove('hidden');
+}
+
+// --- CART ---
+function addToCart(id){
+  const p = currentStore.products.find(x=>x.id===id);
+  cart.push(p);
+  document.getElementById('cartCount').innerText=cart.length;
+  const sum = cart.reduce((a,b)=>a+b.price,0);
+  document.getElementById('metricCart').innerText=sum+'zł';
+  addChat(`Dodano do koszyka: ${p.name} za ${p.price}zł. Marża: ${p.price - (p.buy||0)}zł`,'user');
+  if(document.getElementById('maxMode').checked){
+    setTimeout(()=>addChat(`MAX Mode: Widzę że ten produkt konwertuje 2x lepiej. Podbiłem go na górę listy i wygenerowałem wariant zdjęcia z innym tłem. Test A/B leci.`,'ai'), 800);
+  }
+}
+function toggleCart(){
+  if(cart.length===0){ alert('Koszyk pusty'); return; }
+  const sum=cart.reduce((a,b)=>a+b.price,0);
+  const profit=cart.reduce((a,b)=>a+((b.price)-(b.buy||0)),0);
+  alert(`KOSZYK (${cart.length}):\n${cart.map(c=>'- '+c.name+' '+c.price+'zł').join('\n')}\n\nSuma: ${sum}zł\nZysk (flip): ${profit}zł\n\nCheckout: BLIK ✓ Paczkomat ✓ Faktura auto ✓\n\n[To jest demo lokalne - podłącz Stripe w panelu po prawej]`);
+}
+
+// --- COPILOT ---
+function addChat(text, who){
+  const log=document.getElementById('chatLog');
+  const div=document.createElement('div');
+  div.className= who==='ai' ? 'bg-white border rounded-2xl p-3' : 'bg-zinc-900 text-white rounded-2xl p-3 ml-8';
+  div.innerHTML=text;
+  log.appendChild(div);
+  log.scrollTop=log.scrollHeight;
+}
+function sendCopilot(){
+  const inp=document.getElementById('copilotInput');
+  const txt=inp.value.trim();
+  if(!txt) return;
+  addChat(txt,'user');
+  inp.value='';
+  // simple NLU
+  setTimeout(()=>{
+    const lower=txt.toLowerCase();
+    if(lower.includes('iphone')||lower.includes('dodaj')){
+      addChat('Oki, dodaję. Napisz model w formularzu po prawej "Dodaj iPhone" - albo podaj tu: "iPhone 13 128GB kup 1000 sprzedaj 1399".','ai');
+    } else if(lower.includes('luksus')||lower.includes('minimal')||lower.includes('styl')){
+      const theme = lower.includes('luksus')?'luksus': lower.includes('minimal')?'minimal': lower.includes('energia')?'energia':'cieplo';
+      currentStore.theme=theme;
+      renderStore(currentStore);
+      localStorage.setItem('ecomfly_current', JSON.stringify(currentStore));
+      addChat(`Zmieniam styl na <b>${theme.toUpperCase()}</b>. Przebudowałem kolory i fonty.`,'ai');
+    } else if(lower.includes('taniej')||lower.includes('-10')||lower.includes('cena')){
+      currentStore.products=currentStore.products.map(p=>({...p, price: Math.round(p.price*0.9)}));
+      renderStore(currentStore);
+      addChat('Obniżyłem wszystkie ceny o 10%. MAX Mode mówi: konwersja powinna wzrosnąć o ~0.6%. Testuję.','ai');
+    } else if(lower.includes('seo')){
+      addChat('Wygenerowałem SEO: Title: "Sklep '+currentStore.name+' - najlepsze ceny w PL" | Description: "Sprawdzone produkty, szybka wysyłka Paczkomat, BLIK". Dodałem JSON-LD dla AI search.','ai');
+    } else {
+      addChat('Rozumiem: "'+txt+'". W prywatnej wersji mogę to zrobić lokalnie. W full wersji na ecomfly.shop robi to autonomiczny agent. Chcesz żebym zapisał tę zmianę?','ai');
+    }
+  }, 600);
+}
+function quickAction(a){
+  if(a==='add-iphone'){ document.getElementById('f_model').value='iPhone 13 128GB Black'; document.getElementById('f_buy').value=1000; document.getElementById('f_sell').value=1399; addChat('Wypełniłem formularz iPhone po prawej. Kliknij Dodaj.','ai'); }
+  if(a==='price-down'){ sendCopilotInt('zrób taniej o 10%'); }
+  if(a==='luksus'){ currentStore.theme='luksus'; renderStore(currentStore); addChat('Styl Luksus aktywny.','ai'); }
+  if(a==='seo'){ sendCopilotInt('generuj SEO'); }
+}
+function sendCopilotInt(t){ document.getElementById('copilotInput').value=t; sendCopilot(); }
+
+function addCustomIphone(){
+  const model=document.getElementById('f_model').value;
+  const buy=parseInt(document.getElementById('f_buy').value);
+  const sell=parseInt(document.getElementById('f_sell').value);
+  if(!model||!buy||!sell){ alert('Wypełnij model i ceny'); return; }
+  const p={id:Date.now(), name:model, price:sell, buy:buy, img:'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=600', desc:`Flip: kup ${buy}zł → sprzedaj ${sell}zł = zysk ${sell-buy}zł (${Math.round((sell-buy)/buy*100)}%)`, badge:`Zysk ${sell-buy}zł`};
+  currentStore.products.unshift(p);
+  renderStore(currentStore);
+  localStorage.setItem('ecomfly_current', JSON.stringify(currentStore));
+  addChat(`Dodano iPhone: ${model}. Marża ${sell-buy}zł (${Math.round((sell-buy)/buy*100)}%). Dodałem do sklepu.`,'ai');
+}
+
+function addCustomVinted(){
+  const name=document.getElementById('v_name').value;
+  const buy=parseInt(document.getElementById('v_buy').value);
+  const sell=parseInt(document.getElementById('v_sell').value);
+  if(!name||!buy||!sell){ alert('Wypełnij'); return; }
+  const p={id:Date.now(), name, price:sell, buy, img:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600', desc:`Lumpeks ${buy}zł → Vinted ${sell}zł` , badge:`x${(sell/buy).toFixed(1)}`};
+  currentStore.products.unshift(p);
+  renderStore(currentStore);
+  localStorage.setItem('ecomfly_current', JSON.stringify(currentStore));
+  addChat(`Dodano vintage: ${name}. Marża x${(sell/buy).toFixed(1)}`,'ai');
+}
+
+function updateMetrics(){
+  document.getElementById('metricConv').innerText=(Math.random()*2+2).toFixed(1)+'%';
+  document.getElementById('metricTests').innerText=Math.floor(Math.random()*10+5);
+}
+
+function switchTheme(){
+  const order=['luksus','minimal','energia','cieplo','rekodzielo'];
+  const idx=order.indexOf(currentStore.theme);
+  const next=order[(idx+1)%order.length];
+  currentStore.theme=next;
+  renderStore(currentStore);
+  localStorage.setItem('ecomfly_current', JSON.stringify(currentStore));
+}
+
+function genDocs(){ alert('Mock: Wygenerowano regulamin.pdf + polityka.pdf + RODO + zwroty 14 dni - zgodne z ecomfly. W realu podpiąłbyś generator z ecomfly.shop'); }
+function saveStripe(){ const k=document.getElementById('stripeKey').value; if(k){ localStorage.setItem('stripe_key',k); alert('Zapisano klucz prywatnie w localStorage (nie wysyłane nigdzie). Teraz checkout może używać Stripe.'); } }
+
+function exportStore(){
+  const data = JSON.stringify(currentStore||{info:'brak sklepu'},null,2);
+  const blob = new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='ecomfly-store.json'; a.click();
+}
+function deployHelp(){
+  alert('DEPLOY NA GITHUB PAGES (prywatnie):\n\n1. Ten folder /ecomfly-clone wrzuć na branch main w repo bartzX/ecomfly-private\n2. W Settings > Pages > Source: Deploy from branch main /ecomfly-clone\n3. Dostaniesz URL: https://bartzX.github.io/ecomfly-private/\n\nW tym repo OpenClaw: już jest na branchu arena/01a00f34-openclaw - wystarczy git push i włączyć Pages.\n\nTo jest 100% statyczne, działa bez backendu, dane w localStorage = prywatne.');
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
